@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2575fc;
+        }
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Attendance Calculator</h1>
+        <form id="attendanceForm">
+            <div class="form-group">
+                <label for="totalClasses">Total Classes Held:</label>
+                <input type="number" id="totalClasses" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="daysPresent">Days Present:</label>
+                <input type="number" id="daysPresent" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="daysAbsent">Days Absent:</label>
+                <input type="number" id="daysAbsent" min="0" required>
+            </div>
+            <button type="submit">Calculate Attendance</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+        
+        <div class="info">
+            <p>Enter all three values to calculate your attendance percentage.</p>
+            <p>Attendance % = (Days Present / Total Classes) × 100</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get input values
+            const totalClasses = parseInt(document.getElementById('totalClasses').value);
+            const daysPresent = parseInt(document.getElementById('daysPresent').value);
+            const daysAbsent = parseInt(document.getElementById('daysAbsent').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Validate inputs
+            if (isNaN(totalClasses) || isNaN(daysPresent) || isNaN(daysAbsent)) {
+                showResult('Please enter valid numbers in all fields', 'error');
+                return;
+            }
+            
+            if (totalClasses < 1) {
+                showResult('Total classes must be at least 1', 'error');
+                return;
+            }
+            
+            if (daysPresent < 0 || daysAbsent < 0) {
+                showResult('Days present/absent cannot be negative', 'error');
+                return;
+            }
+            
+            // Check consistency
+            const calculatedTotal = daysPresent + daysAbsent;
+            let warning = '';
+            
+            if (calculatedTotal !== totalClasses) {
+                warning = `⚠️ Note: Days present + absent (${calculatedTotal}) doesn't match total classes (${totalClasses}). `;
+            }
+            
+            // Calculate attendance percentage
+            const attendancePercentage = (daysPresent / totalClasses) * 100;
+            
+            // Determine result message
+            let message = '';
+            let messageType = 'success';
+            
+            if (attendancePercentage >= 75) {
+                message = `Excellent! Your attendance is ${attendancePercentage.toFixed(2)}%`;
+            } else if (attendancePercentage >= 60) {
+                message = `Good! Your attendance is ${attendancePercentage.toFixed(2)}%`;
+            } else if (attendancePercentage >= 40) {
+                message = `Fair. Your attendance is ${attendancePercentage.toFixed(2)}%`;
+            } else {
+                message = `Poor. Your attendance is only ${attendancePercentage.toFixed(2)}%`;
+                messageType = 'warning';
+            }
+            
+            // Show result with warning if needed
+            showResult(warning + message, messageType);
+        });
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = 'result ' + type;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
